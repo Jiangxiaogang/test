@@ -14,6 +14,7 @@ public:
     explicit TftpClient(QObject *parent = nullptr);
     ~TftpClient();
 
+    void setTransferParams(int timeoutMs, int maxRetries);
     void sendFile(const QString &serverIp, quint16 port,
                   const QString &localPath, const QString &remoteName);
     void receiveFile(const QString &serverIp, quint16 port,
@@ -61,7 +62,8 @@ private:
     int         m_retryCount;
     QByteArray  m_lastPacket;   // for retransmit
 
+    int         m_timeoutMs;    // timeout in milliseconds
+    int         m_maxRetries;   // maximum retry count
+
     static constexpr int BLOCK_SIZE   = 512;
-    static constexpr int MAX_RETRIES  = 5;
-    static constexpr int TIMEOUT_MS   = 3000;
 };

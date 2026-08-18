@@ -30,6 +30,23 @@
          <property name="value"><number>69</number></property>
         </widget>
        </item>
+       <item><widget class="QLabel" name="labelTimeout"><property name="text"><string>超时 (ms):</string></property></widget></item>
+       <item>
+        <widget class="QSpinBox" name="spinBoxTimeout">
+         <property name="minimum"><number>1000</number></property>
+         <property name="maximum"><number>30000</number></property>
+         <property name="singleStep"><number>500</number></property>
+         <property name="value"><number>3000</number></property>
+        </widget>
+       </item>
+       <item><widget class="QLabel" name="labelRetries"><property name="text"><string>重试次数:</string></property></widget></item>
+       <item>
+        <widget class="QSpinBox" name="spinBoxRetries">
+         <property name="minimum"><number>1</number></property>
+         <property name="maximum"><number>20</number></property>
+         <property name="value"><number>5</number></property>
+        </widget>
+       </item>
       </layout>
      </widget>
     </item>

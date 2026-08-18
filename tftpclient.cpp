@@ -12,6 +12,8 @@ TftpClient::TftpClient(QObject *parent)
     , m_fileSize(0)
     , m_blockNum(0)
     , m_retryCount(0)
+    , m_timeoutMs(3000)
+    , m_maxRetries(5)
 {
     m_timer->setSingleShot(true);
     connect(m_socket, &QUdpSocket::readyRead, this, &TftpClient::onReadyRead);
@@ -35,6 +37,12 @@ void TftpClient::reset()
     m_dataPort   = 0;
     m_fileData.clear();
     m_lastPacket.clear();
+}
+
+void TftpClient::setTransferParams(int timeoutMs, int maxRetries)
+{
+    m_timeoutMs = timeoutMs;
+    m_maxRetries = maxRetries;
 }
 
 void TftpClient::abort()
@@ -74,7 +82,7 @@ void TftpClient::sendWrq()
 {
     m_lastPacket = buildRequestPacket(WRQ, m_remoteName);
     m_socket->writeDatagram(m_lastPacket, m_serverAddr, m_serverPort);
-    m_timer->start(TIMEOUT_MS);
+    m_timer->start(m_timeoutMs);
     emit logMessage("已发送 WRQ");
 }
 
@@ -92,7 +100,7 @@ void TftpClient::sendDataBlock()
 
     m_lastPacket = pkt;
     m_socket->writeDatagram(pkt, m_serverAddr, m_dataPort);
-    m_timer->start(TIMEOUT_MS);
+    m_timer->start(m_timeoutMs);
 
     int percent = (m_fileSize > 0)
         ? (int)(((qint64)(m_blockNum - 1) * BLOCK_SIZE + block.size()) * 100 / m_fileSize)
@@ -132,7 +140,7 @@ void TftpClient::sendRrq()
 {
     m_lastPacket = buildRequestPacket(RRQ, m_remoteName);
     m_socket->writeDatagram(m_lastPacket, m_serverAddr, m_serverPort);
-    m_timer->start(TIMEOUT_MS);
+    m_timer->start(m_timeoutMs);
     emit logMessage("已发送 RRQ");
 }
 
@@ -272,7 +280,7 @@ void TftpClient::onTimeout()
 {
     if (m_state == Idle) return;
     m_retryCount++;
-    if (m_retryCount > MAX_RETRIES) {
+    if (m_retryCount > m_maxRetries) {
         reset();
         emit transferFinished(false, "传输超时，已超过最大重试次数");
         return;
@@ -281,5 +289,5 @@ void TftpClient::onTimeout()
     if (!m_lastPacket.isEmpty())
         m_socket->writeDatagram(m_lastPacket, m_serverAddr,
                                 m_dataPort ? m_dataPort : m_serverPort);
-    m_timer->start(TIMEOUT_MS);
+    m_timer->start(m_timeoutMs);
 }
