@@ -1,1 +1,9 @@
-Nothing needs to be added to .gitignore since only a README.md file was added, which is a source/config file and not a build artifact, dependency, or temporary file.
+```
+# Qt/MOC generated files
+moc_*.cpp
+moc_*.h
+ui_*.h
+.qmake.stash
+Makefile
+TFTPClient
+```

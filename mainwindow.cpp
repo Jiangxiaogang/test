@@ -51,6 +51,8 @@ void MainWindow::onSendFile()
 {
     QString ip         = ui->lineEditIp->text().trimmed();
     quint16 port       = (quint16)ui->spinBoxPort->value();
+    int timeoutMs      = ui->spinBoxTimeout->value();
+    int maxRetries     = ui->spinBoxRetries->value();
     QString localPath  = ui->lineEditLocalUpload->text().trimmed();
     QString remoteName = ui->lineEditRemoteUpload->text().trimmed();
 
@@ -58,6 +60,9 @@ void MainWindow::onSendFile()
         QMessageBox::warning(this, "参数不完整", "请填写服务器 IP、本地文件路径和远端文件名。");
         return;
     }
+
+    // 设置传输参数
+    m_tftp->setTransferParams(timeoutMs, maxRetries);
 
     setUiEnabled(false);
     ui->progressBar->setValue(0);
@@ -68,6 +73,8 @@ void MainWindow::onReceiveFile()
 {
     QString ip         = ui->lineEditIp->text().trimmed();
     quint16 port       = (quint16)ui->spinBoxPort->value();
+    int timeoutMs      = ui->spinBoxTimeout->value();
+    int maxRetries     = ui->spinBoxRetries->value();
     QString remoteName = ui->lineEditRemoteDownload->text().trimmed();
     QString savePath   = ui->lineEditLocalDownload->text().trimmed();
 
@@ -75,6 +82,9 @@ void MainWindow::onReceiveFile()
         QMessageBox::warning(this, "参数不完整", "请填写服务器 IP、远端文件名和本地保存路径。");
         return;
     }
+
+    // 设置传输参数
+    m_tftp->setTransferParams(timeoutMs, maxRetries);
 
     setUiEnabled(false);
     ui->progressBar->setValue(0);
